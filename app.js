@@ -3119,6 +3119,17 @@ guardarDados();
 desenharTudo();
 
 // =========================================================
+// SEM ZOOM: o iPhone ignora às vezes o "user-scalable=no", por isso
+// também se cancela aqui o gesto de pinça (dois dedos)
+// =========================================================
+document.addEventListener("gesturestart", function (evento) {
+  evento.preventDefault();
+});
+document.addEventListener("gesturechange", function (evento) {
+  evento.preventDefault();
+});
+
+// =========================================================
 // APP INSTALADA: funcionar sem internet + proteger os dados
 // (só funciona com o site publicado em https; ao abrir o ficheiro no PC não faz nada)
 // =========================================================

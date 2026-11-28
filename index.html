@@ -7,8 +7,9 @@
   <!-- Codificação dos caracteres: permite usar acentos e o símbolo € sem problemas -->
   <meta charset="UTF-8">
 
-  <!-- Faz a página ocupar a largura do telemóvel e usar o ecrã todo (incluindo a zona do "notch") -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Faz a página ocupar a largura do telemóvel e usar o ecrã todo (incluindo a zona do "notch").
+       maximum-scale=1 e user-scalable=no: a app não faz zoom (como uma app normal) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
   <!-- Quando a app for aberta a partir do ecrã principal, abre sem a barra do Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +22,9 @@
 
   <!-- Cor do navegador (fundo escuro) -->
   <meta name="theme-color" content="#0a0a0b">
+
+  <!-- Pede ao Google (e outros motores de busca) para NÃO mostrar esta página nas pesquisas -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
 
   <!-- Manifesto: nome, ícones e "abrir como app" (ecrã completo, sem barra do Safari) -->
   <link rel="manifest" href="manifest.json">
