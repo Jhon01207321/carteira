@@ -2550,19 +2550,35 @@ const previaCarteira = document.getElementById("previa-carteira");
 const botaoApagarCarteira = document.getElementById("botao-apagar-carteira");
 const botaoDestaque = document.getElementById("botao-destaque-carteira");
 
-// "Mostrar primeiro": passa esta carteira para o início da lista (é a que aparece ao abrir a app)
+// "Em destaque": a carteira que está em destaque é a PRIMEIRA da lista
+// (é a que aparece ao abrir a app). O interruptor só muda ao Guardar
+let destaqueEscolhido = false;
+
+function mostrarDestaque() {
+  botaoDestaque.setAttribute("aria-checked", destaqueEscolhido ? "true" : "false");
+}
+
 botaoDestaque.addEventListener("click", function () {
-  const carteira = carteiraAEditar;
+  destaqueEscolhido = !destaqueEscolhido;
+  mostrarDestaque();
+});
+
+// Põe a carteira em 1.º lugar (destaque) ou tira-a de lá (passa para 2.º)
+function aplicarDestaque(carteira, emDestaque) {
+  const eraPrimeira = dados.carteiras[0] && dados.carteiras[0].id === carteira.id;
+  if (emDestaque === eraPrimeira) {
+    return false;                      // nada muda
+  }
   dados.carteiras = dados.carteiras.filter(function (c) {
     return c.id !== carteira.id;
   });
-  dados.carteiras.unshift(carteira);   // "unshift" põe no início da lista
-  guardarDados();
-  fecharFolha();
-  desenharTudo();
-  carrossel.scrollLeft = 0;            // mostra-a logo
-  atualizarDestaque();
-});
+  if (emDestaque) {
+    dados.carteiras.unshift(carteira); // "unshift" põe no início da lista
+  } else {
+    dados.carteiras.splice(1, 0, carteira);   // fica logo a seguir à nova primeira
+  }
+  return true;
+}
 
 let carteiraAEditar = null;
 let estiloEscolhido = "grafite";
@@ -2637,8 +2653,7 @@ function abrirCarteira(carteira) {
     cartSaldo.value = centimosParaCampo(saldoDaCarteira(carteira));   // saldo ATUAL (já com os movimentos)
     escolherEstilo(carteira.cor);
     botaoApagarCarteira.classList.remove("escondido");
-    // "Mostrar primeiro" só aparece se esta carteira ainda não for a primeira
-    botaoDestaque.classList.toggle("escondido", dados.carteiras[0].id === carteira.id);
+    destaqueEscolhido = dados.carteiras[0].id === carteira.id;
   } else {
     document.getElementById("cart-folha-titulo").textContent = "Nova carteira";
     document.getElementById("cart-saldo-etiqueta").textContent = "Saldo inicial";
@@ -2646,9 +2661,10 @@ function abrirCarteira(carteira) {
     cartSaldo.value = "";
     escolherEstilo("prata");
     botaoApagarCarteira.classList.add("escondido");
-    botaoDestaque.classList.add("escondido");
+    destaqueEscolhido = dados.carteiras.length === 0;   // a primeira carteira já fica em destaque
   }
 
+  mostrarDestaque();
   abrirFundo();
   folhaCarteira.classList.remove("escondido");
   encaixarNumeros();                     // a pré-visualização só agora tem tamanho para medir
@@ -2694,14 +2710,20 @@ folhaCarteira.addEventListener("submit", function (evento) {
 
   // Criar: o saldo escrito é o saldo inicial (vazio conta como 0 €)
   if (!carteiraAEditar) {
-    dados.carteiras.push({
+    const nova = {
       id: novoId(),
       nome: nome,
       cor: estiloEscolhido,
       saldoInicial: novoSaldo
-    });
+    };
+    dados.carteiras.push(nova);
+    const mudouOrdem = destaqueEscolhido && aplicarDestaque(nova, true);
     guardarDados();
     desenharTudo();
+    if (mudouOrdem) {
+      carrossel.scrollLeft = 0;        // mostra logo a carteira em destaque
+      atualizarDestaque();
+    }
     fecharFolha();
     return;
   }
@@ -2718,9 +2740,14 @@ folhaCarteira.addEventListener("submit", function (evento) {
   carteiraAEditar.saldoInicial = carteiraAEditar.saldoInicial + diferenca;
   carteiraAEditar.nome = nome;
   carteiraAEditar.cor = estiloEscolhido;
+  const mudouOrdem = dados.carteiras.length > 1 && aplicarDestaque(carteiraAEditar, destaqueEscolhido);
 
   guardarDados();
   desenharTudo();
+  if (mudouOrdem && destaqueEscolhido) {
+    carrossel.scrollLeft = 0;          // mostra logo a carteira em destaque
+    atualizarDestaque();
+  }
   fecharFolha();
 });
 

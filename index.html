@@ -43,8 +43,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Liga o ficheiro de estilos -->
-  <!-- O "?v=8" muda em cada atualização: assim o iPhone nunca usa uma versão antiga guardada -->
-  <link rel="stylesheet" href="style.css?v=8">
+  <!-- O "?v=9" muda em cada atualização: assim o iPhone nunca usa uma versão antiga guardada -->
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -572,10 +572,11 @@
       <p class="estilo-nome" id="estilo-nome">Prata</p>
     </div>
 
-    <!-- Só aparece ao editar uma carteira que não é a primeira -->
-    <button class="folha-botao folha-calendario escondido" id="botao-destaque-carteira" type="button">
+    <!-- "Em destaque": a carteira aparece primeiro ao abrir a app (interruptor, aparece sempre) -->
+    <button class="linha-interruptor" id="botao-destaque-carteira" type="button" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z"></path></svg>
-      <span>Mostrar primeiro</span>
+      <span class="linha-interruptor-texto">Em destaque</span>
+      <span class="interruptor" aria-hidden="true"></span>
     </button>
 
     <p class="folha-erro" id="cart-erro"></p>
@@ -845,7 +846,7 @@
   </div>
 
   <!-- Liga o JavaScript. "defer" faz com que só corra depois do HTML estar todo carregado -->
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 
 </body>
 </html>

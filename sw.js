@@ -7,13 +7,13 @@
 // Em cada atualização da app, sobe o número da VERSAO (ex.: "carteira-v2").
 // =========================================================
 
-const VERSAO = "carteira-v8";
+const VERSAO = "carteira-v9";
 
 const FICHEIROS = [
   "./",
   "index.html",
-  "style.css?v=8",
-  "app.js?v=8",
+  "style.css?v=9",
+  "app.js?v=9",
   "manifest.json",
   "img/icone-180.png",
   "img/icone-192.png",
