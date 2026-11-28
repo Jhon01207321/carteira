@@ -1,0 +1,2543 @@
+/* =========================================================
+   1. CORES (variáveis)
+   Todas as cores ficam aqui. Para mudar uma cor na app toda,
+   basta mudá-la nesta lista.
+   ========================================================= */
+:root {
+  /* Pretos */
+  --preto-fundo: #0a0a0b;        /* fundo da app */
+  --preto-elevado: #141416;      /* superfícies um pouco acima do fundo */
+
+  /* Cinzentos (para textos secundários e bordas) */
+  --cinza-claro: #a1a1a6;        /* texto secundário */
+  --cinza-medio: #6e6e73;        /* texto pouco importante (datas) */
+
+  /* Brancos */
+  --branco: #f5f5f4;             /* texto principal (branco suave, não puro) */
+  --branco-osso: #e8e8e6;        /* branco mais escuro, para o cartão prata */
+
+  /* Vidro: branco quase transparente, com um reflexo que vai do canto de cima
+     (mais claro) para o meio (mais transparente) */
+  --vidro: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.07) 100%);
+  --vidro-borda: rgba(255, 255, 255, 0.14);
+
+  /* Sombras do vidro: aresta de luz em cima e à esquerda, aresta escura em baixo,
+     e uma sombra grande por baixo para o vidro "flutuar" */
+  --vidro-sombra:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+
+  /* Medidas fixas */
+  /* Proporção do cartão (largura ÷ altura). Um cartão real é 1.586,
+     mas à largura do ecrã ficava alto demais; 1.9 mantém o aspeto de cartão e ocupa menos espaço */
+  --cartao-proporcao: 1.9;
+  --altura-linha: 64px;          /* altura de cada movimento */
+
+  /* Cores dos valores (suaves, para não gritarem) */
+  --verde: #6fd59a;
+  --vermelho: #ff6b6b;
+
+  /* Arredondamento dos cantos */
+  --raio: 20px;
+
+  /* Zonas protegidas do iPhone: em cima (notch / Dynamic Island) e em baixo (barra de gestos).
+     No iPhone, o env() dá o valor real. Na pré-visualização do PC são trocadas por valores fixos. */
+  --zona-superior: env(safe-area-inset-top, 0px);
+  --zona-inferior: env(safe-area-inset-bottom, 0px);
+}
+
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+
+/* Tira as margens que o navegador põe por defeito e faz com que
+   o padding conte dentro da largura dos elementos */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--preto-fundo);
+  color: var(--branco);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;          /* letra mais nítida no iPhone */
+  -webkit-tap-highlight-color: transparent;     /* tira o quadrado cinzento ao tocar */
+  min-height: 100vh;
+}
+
+/* Botões usam a mesma letra que o resto da página */
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Caixa que segura o conteúdo todo.
+   Em ecrãs grandes (PC) não fica mais larga do que 480px */
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 20px;
+  /* espaço em baixo para a barra de navegação (fixa) não tapar os movimentos */
+  padding-bottom: calc(var(--zona-inferior) + 100px);
+}
+
+
+/* =========================================================
+   3. TOPO (saldo)
+   ========================================================= */
+.topo {
+  /* --zona-superior = espaço da zona do notch / Dynamic Island */
+  padding-top: calc(var(--zona-superior) + 24px);
+  padding-bottom: 24px;
+  text-align: center;                    /* saldo ao centro do ecrã */
+}
+
+.etiqueta {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cinza-claro);
+  margin-bottom: 6px;
+}
+
+.saldo {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;               /* letras um pouco mais juntas, fica mais moderno */
+  font-variant-numeric: tabular-nums;    /* todos os algarismos com a mesma largura */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;               /* se o número for enorme, corta com "…" */
+}
+
+
+/* =========================================================
+   4. CARROSSEL DE CARTEIRAS
+   ========================================================= */
+.carrossel {
+  display: flex;                         /* cartões lado a lado */
+  gap: 14px;                             /* espaço entre cartões: deixa ver só uma pontinha do cartão seguinte */
+  overflow-x: auto;                      /* permite deslizar na horizontal */
+  scroll-snap-type: x mandatory;         /* cada cartão "encaixa" quando largas o dedo */
+  /* o carrossel vai de uma borda do ecrã à outra */
+  margin: 0 -20px;
+  /* 20px de cada lado: o cartão começa e acaba nas mesmas linhas
+     que o saldo e o painel dos movimentos */
+  padding: 8px 20px 20px;
+  scroll-padding: 0 20px;
+  scrollbar-width: none;                 /* esconde a barra de scroll */
+}
+
+/* Esconde a barra de scroll no Safari */
+.carrossel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Enquanto se arrasta com o rato: sem "encaixe" e cursor de mão fechada */
+.carrossel.a-arrastar {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+/* Não seleciona texto ao arrastar os cartões */
+.carrossel {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Cartão base (vidro) */
+.cartao {
+  position: relative;                    /* para os reflexos (::before e ::after) ficarem dentro dele */
+  overflow: hidden;                      /* corta os reflexos pelos cantos */
+  flex: 0 0 100%;                        /* largura = largura do conteúdo (igual ao painel dos movimentos) */
+  aspect-ratio: var(--cartao-proporcao); /* a altura vem da largura, sempre na proporção de cartão */
+  padding: 20px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;        /* topo, chip e saldo distribuídos na altura */
+  text-align: left;
+  color: var(--branco);
+
+  /* efeito vidro */
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);   /* obrigatório para o Safari */
+  box-shadow: var(--vidro-sombra);
+
+  scroll-snap-align: start;              /* o cartão encaixa alinhado com o resto do ecrã */
+  /* Todos os cartões encolhem e crescem "agarrados" à esquerda.
+     Assim a borda esquerda nunca se mexe (nem salta quando o cartão passa para a frente)
+     e a ponta do cartão seguinte continua a ver-se na margem direita */
+  transform-origin: left center;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+
+  /* Tamanho e brilho seguem o arrasto AO VIVO (sem transição atrasada):
+     --perto vai de 0 (cartão longe) a 1 (cartão à frente) e o JavaScript
+     atualiza-o a cada movimento. Assim cartão e texto chegam juntos ao sítio
+     certo, sem "ir a um sítio e depois ajustar" */
+  --perto: 0;
+  transform: scale(calc(0.92 + 0.08 * var(--perto)));
+  opacity: calc(0.45 + 0.55 * var(--perto));
+}
+
+/* Acabamento de metal mate:
+   ::before = luz suave a vir do canto de cima (dá volume)
+   ::after  = grão fininho, como metal jateado */
+.cartao::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.10), transparent 60%),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.10));
+  pointer-events: none;
+}
+
+.cartao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: 180px 180px;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* O conteúdo do cartão fica por cima dos reflexos */
+.cartao > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ao tocar, o cartão só fica com a borda mais clara (não muda de tamanho,
+   senão o texto mexia-se a meio do arrasto) */
+.cartao:active {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Linha de cima: o nome da carteira, discreto (tom sobre tom, como um logótipo gravado) */
+.cartao-topo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.cartao-nome {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0.8;
+  /* o texto nunca sai do cartão: se for comprido, aparece "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chip: o desenho é um SVG (ver CHIP_SVG no app.js).
+   Aqui só se dá o tamanho e uma sombra fina, como se estivesse embutido no cartão */
+.cartao-chip {
+  width: 44px;
+  height: 32px;
+  filter:
+    drop-shadow(0 0.5px 0 rgba(0, 0, 0, 0.35))
+    drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.28));
+}
+
+.cartao-chip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* O SVG com os materiais do chip não ocupa espaço nenhum */
+.defs-chip {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Linha de baixo: saldo à esquerda, logótipo à direita (alinhados pela base) */
+.cartao-base {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cartao-saldo-bloco {
+  flex: 1;
+  min-width: 0;                          /* deixa o saldo encolher e levar "…" */
+}
+
+.cartao-legenda {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+
+.cartao-saldo {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Logótipo: sempre no canto inferior direito, mesmo tamanho em todos os cartões,
+   "gravado" no metal (tom sobre tom, com um fio de luz por baixo) */
+.cartao-logo {
+  flex-shrink: 0;
+  width: 58px;
+  height: auto;
+  margin-bottom: 6px;                    /* fica à altura da base dos números do saldo */
+  /* Metal levantado menos de 1 mm:
+     1) fio de luz na aresta de cima, 2) aresta escura logo por baixo,
+     3) sombra curta e suave no cartão. Tudo muito ténue, para não parecer "3D de jogo" */
+  filter:
+    drop-shadow(0 -0.5px 0 rgba(255, 255, 255, 0.28))
+    drop-shadow(0 0.6px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.35));
+}
+
+/* Cor do metal: prata nos cartões escuros (por defeito) */
+.cartao-logo path {
+  fill: url(#logo-prata);
+}
+
+/* Cartões claros: aço escuro, com a luz mais forte por cima (fundo claro) */
+.cor-prata .cartao-logo path,
+.cor-branco .cartao-logo path,
+.cor-desportivo .cartao-logo path,
+.cor-rasgado .cartao-logo path,
+.cor-porto .cartao-logo path {
+  fill: url(#logo-aco);
+}
+
+.cor-prata .cartao-logo,
+.cor-branco .cartao-logo,
+.cor-desportivo .cartao-logo,
+.cor-rasgado .cartao-logo,
+.cor-porto .cartao-logo {
+  filter:
+    drop-shadow(0 -0.5px 0 rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0.6px 0 rgba(0, 0, 0, 0.3))
+    drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.2));
+}
+
+/* Verde e ouro: ouro */
+.cor-verde .cartao-logo path {
+  fill: url(#logo-ouro);
+}
+
+/* Bordado: é linha cosida, não metal -> cor lisa */
+.cor-bordado .cartao-logo path {
+  fill: currentColor;
+}
+
+/* --- 5 ACABAMENTOS DE METAL MATE (cada carteira tem um) ---
+   Os claros (prata e branco) levam letra escura. */
+
+/* 1. Preto */
+.cor-preto {
+  background: linear-gradient(160deg, #262628 0%, #141415 55%, #0c0c0d 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #ececee;
+}
+
+/* 2. Grafite */
+.cor-grafite {
+  background: linear-gradient(160deg, #5c5c5f 0%, #48484b 55%, #3c3c3f 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f2f2f3;
+}
+
+/* 3. Aço */
+.cor-cinza {
+  background: linear-gradient(160deg, #858588 0%, #6f6f72 55%, #626265 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f7f7f8;
+}
+
+/* 4. Prata */
+.cor-prata {
+  background: linear-gradient(160deg, #cfced1 0%, #b6b5b8 55%, #a9a8ab 100%);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #1c1c1e;
+}
+
+/* 5. Branco */
+.cor-branco {
+  background: linear-gradient(160deg, #f6f5f7 0%, #e6e5e8 55%, #dad9dc 100%);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #1c1c1e;
+}
+
+/* Nos cartões claros o grão do metal fica mais suave */
+
+
+.cor-prata::after,
+.cor-branco::after {
+  opacity: 0.14;
+}
+
+/* --- 3 ESTILOS "PARA BRINCAR" ---
+   Usam as imagens da pasta img/ (adaptadas das referências: sem as marcas,
+   alargadas para a proporção do cartão). Todos os cartões têm chip:
+   nas imagens que já trazem o seu, o chip da app fica escondido;
+   nas outras (Desportivo, Noturno, Criação) aparece o chip da app. */
+.cor-bordado,
+.cor-desportivo,
+.cor-rasgado,
+.cor-verde,
+.cor-porto,
+.cor-noturno,
+.cor-criacao {
+  background-size: cover;
+  background-position: center;
+  border-color: transparent;
+}
+
+.cor-bordado::before, .cor-bordado::after,
+.cor-desportivo::before, .cor-desportivo::after,
+.cor-rasgado::before, .cor-rasgado::after,
+.cor-verde::before, .cor-verde::after,
+.cor-porto::before, .cor-porto::after,
+.cor-noturno::before, .cor-noturno::after,
+.cor-criacao::before, .cor-criacao::after {
+  display: none;
+}
+
+.cor-bordado .cartao-chip,
+.cor-rasgado .cartao-chip,
+.cor-verde .cartao-chip,
+.cor-porto .cartao-chip {
+  visibility: hidden;                    /* estas imagens já trazem o chip delas */
+}
+
+/* 6. Bordado: emblema cosido com um rolo de notas */
+.cor-bordado {
+  background-image: url("img/cartao-bordado.jpg");
+  color: #3a2a1d;
+}
+
+.cor-bordado .cartao-topo {
+  padding-top: 4px;                      /* afasta o nome da costura de cima */
+}
+
+.cor-bordado .cartao-nome {
+  font-weight: 800;
+  opacity: 1;
+}
+
+
+
+/* 7. Desportivo: fundo branco com um carro de perfil */
+.cor-desportivo {
+  background-image: url("img/cartao-desportivo.jpg");
+  color: #111113;
+}
+
+
+
+/* 8. Rasgado: papel rasgado a mostrar uma nota por baixo */
+.cor-rasgado {
+  background-image: url("img/cartao-rasgado.jpg");
+  color: #1d1d1f;
+}
+
+
+
+/* 9. Verde e ouro: pele verde com letras douradas EM RELEVO (efeito 3D)
+   O relevo faz-se com várias sombras empilhadas: uma linha escura logo por baixo
+   (a "parede" da letra), uma sombra difusa (a letra a levantar do cartão)
+   e um fio de luz por cima (o brilho do metal) */
+.cor-verde {
+  background-image: url("img/cartao-verde.jpg");
+  border: 1px solid rgba(214, 178, 104, 0.75);      /* fio dourado à volta */
+  color: #e3bf6e;
+}
+
+.cor-verde .cartao-nome,
+.cor-verde .cartao-legenda,
+.cor-verde .cartao-saldo {
+  background: linear-gradient(180deg, #fff3cc 0%, #e8c676 45%, #b38532 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 -0.5px 0 rgba(255, 240, 200, 0.35))
+    drop-shadow(0 1px 0 #5c4012)
+    drop-shadow(0 1.5px 0 #3e2a0a)
+    drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+.cor-verde .cartao-nome {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+  opacity: 1;
+}
+
+.cor-verde .cartao-legenda {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  opacity: 1;
+}
+
+.cor-verde .cartao-saldo {
+  letter-spacing: 0.02em;
+}
+
+
+
+/* 10. Porto: pintura de um porto com um carro pendurado na grua */
+.cor-porto {
+  background-image: url("img/cartao-porto.jpg");
+  color: #ffffff;
+}
+
+/* Letra branca com sombra, para se ler por cima da pintura */
+.cor-porto .cartao-nome,
+.cor-porto .cartao-legenda,
+.cor-porto .cartao-saldo {
+  opacity: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.45);
+}
+
+
+
+/* 11. Noturno: carro preto na penumbra, com o lado esquerdo livre para o texto */
+.cor-noturno {
+  background-image: url("img/cartao-noturno.jpg");
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f2f2f3;
+}
+
+
+
+/* 12. Criação: as duas mãos quase a tocar-se, em fundo preto */
+.cor-criacao {
+  background-image: url("img/cartao-criacao.jpg");
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f2f2f3;
+}
+
+
+
+/* --- Cartão escolhido (o JavaScript vai pôr a classe "ativo") --- */
+.cartao.ativo {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Quando há um cartão escolhido, os outros ficam mais apagados */
+.carrossel.filtrado .cartao:not(.ativo) {
+  opacity: 0.4;
+}
+
+/* --- Cartão "Nova carteira": mesmo tamanho, mas tracejado --- */
+.cartao-novo {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--cinza-claro);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* O cartão novo não leva desenho nem reflexo */
+.cartao-novo::before,
+.cartao-novo::after {
+  display: none;
+}
+
+.cartao-novo .mais {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+
+/* =========================================================
+   5. LISTA DE MOVIMENTOS
+   ========================================================= */
+.seccao-movimentos {
+  margin-top: 8px;
+}
+
+.titulo-seccao {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cinza-claro);
+  margin-bottom: 12px;
+}
+
+/* Linha do título: "Movimentos recentes" à esquerda, "Ver todos" à direita */
+.cabecalho-seccao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 20px;
+  margin-bottom: 12px;
+}
+
+.cabecalho-seccao .titulo-seccao {
+  margin-bottom: 0;
+}
+
+.ver-todos {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  margin-right: -4px;                    /* a seta acaba alinhada com a borda do painel */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cinza-medio);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.ver-todos:active {
+  color: var(--branco);
+}
+
+.ver-todos svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A lista fica dentro de um painel de vidro com altura FIXA:
+   mostra sempre 3 movimentos e o resto vê-se com scroll lá dentro */
+.lista-movimentos {
+  list-style: none;                      /* tira as bolinhas da lista */
+  height: calc(var(--altura-linha) * 3 + 2px);   /* 3 linhas + 2px da borda */
+  overflow-y: auto;                      /* scroll só dentro do painel */
+  overscroll-behavior: contain;          /* o scroll não "passa" para o ecrã */
+  scroll-snap-type: y mandatory;         /* para sempre com 3 linhas inteiras à vista */
+  scrollbar-width: none;
+
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--vidro-sombra);
+}
+
+.lista-movimentos::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada linha: altura fixa, info à esquerda, valor à direita */
+.movimento {
+  height: var(--altura-linha);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);   /* linha separadora */
+  scroll-snap-align: start;
+}
+
+/* A última linha não tem separador */
+.movimento:last-child {
+  border-bottom: none;
+}
+
+/* Mensagem quando ainda não há movimentos: ocupa o painel todo e fica ao centro */
+.movimento-vazio {
+  height: 100%;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--cinza-medio);
+}
+
+.movimento-info {
+  flex: 1;
+  min-width: 0;                          /* deixa o texto encolher e levar "…" */
+}
+
+.movimento-titulo {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.movimento-detalhe {
+  font-size: 13px;
+  color: var(--cinza-medio);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.movimento-valor {
+  flex-shrink: 0;                        /* o valor nunca é cortado */
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.saida {
+  color: var(--vermelho);
+}
+
+.entrada {
+  color: var(--verde);
+}
+
+
+/* =========================================================
+   6. VIDRO FORTE (usado na barra de baixo e no botão "Novo movimento")
+   Feito para continuar a parecer vidro quando o fundo mudar:
+   - cor escura transparente + desfoque forte do que está por trás
+   - brilho em cima (como a luz a bater no vidro)
+   - borda com degradê: clara em cima, quase invisível no meio
+   ========================================================= */
+.vidro-forte {
+  position: relative;                    /* para a borda (::before) ficar por cima */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%),
+    rgba(28, 28, 30, 0.45);
+  border: none;
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),   /* brilho na aresta de cima */
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),        /* sombra na aresta de baixo */
+    0 14px 34px rgba(0, 0, 0, 0.55);              /* sombra por baixo: "flutua" */
+}
+
+/* Borda com degradê, desenhada por cima.
+   Truque: um degradê com 1px de "padding" e uma máscara que apaga o meio,
+   deixando só o contorno */
+.vidro-forte::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;                /* mesmos cantos do elemento */
+  padding: 1px;                          /* espessura da borda */
+  background: linear-gradient(160deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.10) 35%,
+    rgba(255, 255, 255, 0.04) 65%,
+    rgba(255, 255, 255, 0.25) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;           /* Safari */
+  mask-composite: exclude;               /* outros navegadores */
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   7. BOTÃO "NOVO MOVIMENTO" (por baixo do painel)
+   ========================================================= */
+.botao-novo {
+  width: 100%;                           /* mesma largura do painel */
+  height: 52px;
+  /* 31px = o espaço que sobra entre o painel e a barra, dividido ao meio.
+     Assim o botão fica exatamente a meio caminho entre os dois */
+  margin-top: 31px;
+  border-radius: var(--raio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--branco);
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.botao-novo svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.botao-novo:active {
+  transform: scale(0.98);
+}
+
+
+/* =========================================================
+   8. BARRA DE NAVEGAÇÃO (pílula de vidro em baixo, só ícones)
+   ========================================================= */
+.barra-nav {
+  position: fixed;                       /* fica sempre no mesmo sítio do ecrã */
+  left: 20px;                            /* mesmas margens do cartão e do painel */
+  right: 20px;
+  bottom: calc(var(--zona-inferior) + 8px);    /* acima da barra de gestos */
+  max-width: 440px;
+  margin: 0 auto;
+  height: 60px;                          /* barra fina */
+  padding: 5px;
+  border-radius: 30px;                   /* metade da altura = forma de pílula */
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* 5 espaços exatamente iguais */
+  gap: 4px;
+}
+
+/* Cada botão: só o ícone, centrado */
+.nav-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 25px;
+  color: var(--cinza-claro);             /* um pouco apagado quando não está ativo */
+  transition: color 0.2s ease, background-color 0.25s ease, transform 0.2s ease;
+}
+
+/* Ícones grandes, só com contorno */
+.nav-item svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Separador ativo: pílula de vidro mais clara por trás e ícone branco */
+.nav-item.ativo {
+  color: var(--branco);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* No separador ativo, as partes "preencher" do ícone ficam cheias */
+.nav-item.ativo .preencher {
+  fill: currentColor;
+}
+
+/* E os pormenores por dentro passam a escuros, para continuarem a ver-se */
+.nav-item.ativo .detalhe {
+  stroke: var(--preto-fundo);
+}
+
+/* Ao tocar, o botão encolhe um bocadinho */
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+
+/* =========================================================
+   8B. ECRÃS, ASSINATURAS E FOLHA (formulário que sobe de baixo)
+   ========================================================= */
+
+/* Esconde qualquer elemento (ecrãs que não estão abertos, a folha, etc.) */
+.escondido {
+  display: none !important;
+}
+
+/* Invisível mas continua a ocupar o lugar (para nada mudar de sítio) */
+.invisivel {
+  visibility: hidden;
+}
+
+/* Ecrã das assinaturas: o painel começa onde o carrossel começaria no Início
+   e acaba na mesma linha que o painel dos movimentos, por isso o botão fica no mesmo sítio */
+.seccao-assinaturas {
+  margin-top: 30px;
+}
+
+.lista-assinaturas {
+  height: calc(var(--altura-linha) * 6 + 2px);   /* 6 linhas + 2px da borda */
+}
+
+/* As linhas das assinaturas podem ser tocadas (para editar) */
+.lista-assinaturas .movimento {
+  cursor: pointer;
+}
+
+/* Lado direito de cada assinatura: preço em cima, dias em baixo */
+.assinatura-direita {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.assinatura-preco {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.assinatura-dias {
+  font-size: 12px;
+  color: var(--cinza-medio);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Faltam 3 dias ou menos: fica em destaque, para te lembrares de cancelar */
+.assinatura-dias.urgente {
+  color: var(--vermelho);
+  font-weight: 600;
+}
+
+/* Já renovou e falta escrever a nova data */
+.movimento-detalhe.aviso {
+  color: var(--vermelho);
+}
+
+/* Fundo escuro por trás da folha */
+.folha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: aparecer 0.25s ease;
+}
+
+/* A folha: vidro forte, presa em baixo */
+.folha {
+  position: fixed;
+  z-index: 20;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--zona-inferior) + 12px);
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 22px 18px 16px;
+  border-radius: 28px;
+  animation: subir 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.folha-titulo {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* Cada campo: nome pequeno em cima, caixa em baixo */
+.campo {
+  display: block;
+  margin-bottom: 12px;
+  min-width: 0;                          /* deixa a caixa encolher dentro da grelha */
+}
+
+.campo span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cinza-claro);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Caixas de texto, data e escolha: vidro claro, todas com a mesma altura */
+.campo input,
+.campo select {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--branco);
+  font-family: inherit;
+  font-size: 16px;                       /* 16px ou mais: o iPhone não faz zoom ao tocar */
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;                    /* calendário e listas em modo escuro */
+  outline: none;
+  /* texto comprido nunca sai da caixa */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.campo input::placeholder {
+  color: var(--cinza-medio);
+}
+
+/* Campo do título com a seta dos títulos rápidos dentro, à direita */
+.campo-com-lista {
+  position: relative;
+}
+
+.campo-com-lista input {
+  padding-right: 52px;                   /* o texto não passa por baixo da seta */
+}
+
+.campo-seta {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--cinza-claro);
+}
+
+.campo-seta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A seta é um botão sem fundo, encostado à direita do campo */
+.campo-seta {
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  background: none;
+  border-radius: 0 14px 14px 0;
+}
+
+/* Seta virada para cima quando a lista está aberta */
+.campo-seta.aberta svg {
+  transform: rotate(180deg);
+}
+
+/* Lista dos títulos rápidos: aparece por baixo do campo, por cima dos outros campos.
+   Tem a mesma largura do campo e no máximo 4 linhas (o resto com scroll),
+   por isso nunca sai da folha nem do telefone */
+/* =========================================================
+   LISTA DE OPÇÕES UNIVERSAL (usada em TODAS as escolhas da app:
+   carteiras, De/Para, datas, dia do mês, atalhos...)
+   Vidro escuro, cantos bem arredondados, opções em "pílulas"
+   ========================================================= */
+.lista-rapida {
+  position: absolute;
+  top: 54px;                             /* por defeito abre para baixo */
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: calc(42px * 4 + 14px);     /* no máximo 4 opções à vista; o resto com scroll */
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 30, 33, 0.92);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+  animation: lista-abrir 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top center;
+}
+
+/* Quando não há espaço por baixo, abre para CIMA */
+.lista-rapida.para-cima {
+  top: auto;
+  bottom: 54px;
+  transform-origin: bottom center;
+}
+
+.lista-rapida::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada opção: uma "pílula" com cantos arredondados */
+.lista-rapida button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--branco);
+  font-size: 15px;
+  text-align: left;
+}
+
+/* ".campo" à frente para ganhar ao estilo das etiquetas pequenas dos campos */
+.lista-rapida button span,
+.campo .lista-rapida button span {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  font-weight: inherit;
+  color: var(--branco);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lista-rapida button:active {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+/* A opção escolhida: fundo claro e um visto à direita */
+.lista-rapida button.escolhida {
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+.lista-rapida button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--branco);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes lista-abrir {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Mensagem quando ainda não há títulos rápidos */
+.lista-rapida .lista-vazia {
+  color: var(--cinza-medio);
+  font-size: 14px;
+}
+
+
+/* --- Definições --- */
+
+/* Cartão de identidade: começa à mesma altura do topo dos outros ecrãs */
+.def-identidade {
+  margin-top: calc(var(--zona-superior) + 24px);
+  padding: 18px;
+}
+
+/* Logótipo + nome + frase */
+.def-marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Logótipo: mini-cartão prateado (o mesmo estilo dos cartões da app) */
+.def-logo {
+  position: relative;
+  flex-shrink: 0;
+  width: 54px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f7f7f5 0%, #c9c9cd 55%, #ececea 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.def-logo-chip {
+  position: absolute;
+  left: 8px;
+  top: 12px;
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #b9b9bd, #8e8e93);
+}
+
+.def-app-nome {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.def-app-frase {
+  font-size: 13px;
+  color: var(--cinza-medio);
+  margin-top: 2px;
+}
+
+/* 3 números lado a lado, separados por uma linha fina por cima */
+.def-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.def-numero {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.def-numero-nome {
+  font-size: 12px;
+  color: var(--cinza-medio);
+  margin-top: 2px;
+}
+
+/* Zona das opções: altura fixa até ao fundo dos botões dos outros ecrãs; scroll lá dentro */
+.definicoes {
+  margin-top: 24px;
+  height: 456px;                         /* acaba à altura do fundo dos botões dos outros ecrãs */
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.definicoes::-webkit-scrollbar {
+  display: none;
+}
+
+.definicoes .titulo-seccao {
+  margin-bottom: -6px;
+}
+
+/* Painel de vidro com as linhas das opções */
+.def-painel {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Linha fina entre as opções do mesmo painel */
+.def-grupo + .def-grupo {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Opção simples (sem nada para abrir), separada da seguinte por uma linha fina */
+.def-opcao + .def-grupo {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Interruptor (estilo iPhone, mas a preto e branco):
+   desligado = trilho cinzento e bola branca | ligado = trilho branco e bola escura */
+.interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color 0.25s ease;
+}
+
+.interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--branco);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s ease;
+}
+
+[aria-checked="true"] .interruptor {
+  background: var(--branco);
+}
+
+[aria-checked="true"] .interruptor::after {
+  transform: translateX(18px);
+  background: #111113;
+}
+
+/* Com os valores escondidos, as bolinhas ficam cinzentas (a cor não denuncia se foi gasto ou entrada) */
+html.valores-escondidos .movimento-valor,
+html.valores-escondidos #resumo-total {
+  color: var(--cinza-claro);
+}
+
+/* O saldo do Início também liga/desliga o "esconder" ao tocar */
+#saldo {
+  cursor: pointer;
+}
+
+/* Uma linha: ícone | nome | valor | seta */
+.def-linha {
+  width: 100%;
+  height: 58px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: none;
+  background: none;
+  color: var(--branco);
+  text-align: left;
+}
+
+.def-linha:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Ícone solto, sem caixa à volta */
+.def-icone {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.def-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.def-valor {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: var(--cinza-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+.def-seta {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--cinza-medio);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s ease;
+}
+
+/* Opção aberta: a seta vira para baixo */
+.def-grupo.aberto .def-seta {
+  transform: rotate(90deg);
+}
+
+/* Linha vermelha (apagar tudo) */
+.def-perigo {
+  color: var(--vermelho);
+}
+
+/* O que aparece quando a opção abre: separado por uma linha fina */
+.def-conteudo {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  animation: aparecer 0.25s ease;
+}
+
+/* Lista dos atalhos: o texto começa alinhado com o nome "Atalhos" (16 + 24 + 14 = 54px) */
+.def-lista {
+  list-style: none;
+}
+
+.def-lista li {
+  height: 48px;
+  margin-left: 54px;
+  padding-right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+
+.def-lista li span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.def-lista .def-vazia {
+  color: var(--cinza-medio);
+  font-size: 14px;
+  cursor: default;
+}
+
+.titulo-remover {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--vermelho);
+}
+
+/* Dois botões seguidos (Exportar / Importar): linha fina entre eles */
+.def-separada {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Valor de uma entrada fixa na lista (a verde) */
+.def-lista .ef-valor {
+  flex-shrink: 0;
+  color: var(--verde);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.def-lista .ef-texto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.def-lista .ef-texto small {
+  font-size: 12px;
+  color: var(--cinza-medio);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.def-lista li.ef-linha {
+  height: 56px;
+}
+
+/* "+ Novo atalho": o "+" fica na coluna dos ícones, o texto na coluna dos nomes */
+.def-adicionar {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: none;
+  background: none;
+  color: var(--branco);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.def-adicionar svg {
+  width: 24px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.def-adicionar:active {
+  opacity: 0.6;
+}
+
+/* Campo de data (e de escolha, como o dia do mês): mostra "Hoje", "Ontem", "Dia 1"...
+   Tocar abre a lista de opções da própria app */
+.campo-data {
+  position: relative;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Texto com o tamanho e a cor do texto escrito nos outros campos
+   (".campo" à frente para ganhar ao estilo das etiquetas pequenas dos campos) */
+.campo .campo-data-texto {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--branco);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campo-data svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--cinza-claro);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Caixa para escrever a data à mão ("Outra data") */
+.campo .campo-data .campo-data-escrever {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--branco);
+  font-size: 16px;
+}
+
+/* Dois campos na mesma linha, exatamente com a mesma largura */
+.campos-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Mensagem de erro (ex.: falta o título) */
+.folha-erro {
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--vermelho);
+  margin-bottom: 8px;
+}
+
+/* Botões no fundo das folhas: dividem a linha em partes iguais.
+   Se só houver um (ex.: "Guardar"), ocupa a linha toda */
+.folha-botoes {
+  display: flex;
+  gap: 10px;
+}
+
+.folha-botao {
+  flex: 1;
+  height: 50px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--branco);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.folha-botao.principal {
+  background: rgba(245, 245, 244, 0.95);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: var(--preto-fundo);
+}
+
+.folha-botao:active {
+  transform: scale(0.97);
+}
+
+/* Botão "Adicionar ao calendário": largura toda, ícone + texto */
+.folha-calendario {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.folha-calendario svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Seletor Entrada / Saída: dois botões iguais dentro de uma caixa de vidro */
+.segmentos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.segmento {
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cinza-claro);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* O escolhido: Saída fica com o vermelho, Entrada com o verde */
+.segmento.escolhido {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.segmento.escolhido[data-tipo="saida"] {
+  color: var(--vermelho);
+}
+
+.segmento.escolhido[data-tipo="entrada"] {
+  color: var(--verde);
+}
+
+/* Folha do detalhe de um movimento */
+
+/* Valor e título ao centro */
+.detalhe-cabeca {
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.detalhe-valor {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detalhe-titulo {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cinza-claro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Painel com as 3 linhas: nome à esquerda, valor à direita */
+.detalhe-info {
+  list-style: none;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.detalhe-info li {
+  height: 48px;                          /* todas as linhas com a mesma altura */
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.detalhe-info li:last-child {
+  border-bottom: none;
+}
+
+/* Nome da linha (Carteira, Data, Descrição) */
+.detalhe-info li span:first-child {
+  flex-shrink: 0;
+  color: var(--cinza-medio);
+}
+
+/* Valor da linha: alinhado à direita e cortado com "…" se for comprido */
+.detalhe-info li span:last-child {
+  min-width: 0;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Botão vermelho (anular) */
+.folha-botao.perigo {
+  color: var(--vermelho);
+  border-color: rgba(255, 107, 107, 0.35);
+  background: rgba(255, 107, 107, 0.10);
+}
+
+/* Os movimentos podem ser tocados (para ver o detalhe e anular) */
+#lista-movimentos .movimento[data-id] {
+  cursor: pointer;
+}
+
+/* --- Folha "Editar carteira" --- */
+
+/* Pré-visualização do cartão: igual aos do carrossel, mas sem encolher nem apagar */
+.cartao.cartao-previa {
+  width: 100%;
+  flex: none;
+  margin-bottom: 16px;
+  transform: none;
+  opacity: 1;
+  cursor: default;
+  scroll-snap-align: none;
+}
+
+/* Grelha dos estilos: 4 colunas iguais (uma linha nova a cada 4 estilos) */
+.grelha-estilos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Cada estilo é um mini-cartão com a proporção dos cartões verdadeiros */
+.estilo {
+  aspect-ratio: var(--cartao-proporcao);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* O estilo escolhido tem um contorno branco à volta */
+.estilo.escolhido {
+  box-shadow: 0 0 0 2px var(--preto-fundo), 0 0 0 4px var(--branco);
+}
+
+.estilo:active {
+  transform: scale(0.94);
+}
+
+/* Nome do estilo escolhido, por baixo da grelha */
+.estilo-nome {
+  font-size: 12px;
+  color: var(--cinza-claro);
+  margin-bottom: 6px;
+}
+
+/* --- Aviso de confirmação: caixa ao centro do ecrã, por cima de tudo --- */
+.aviso-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.5);
+  animation: aparecer 0.2s ease;
+}
+
+.aviso {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  padding: 22px 18px 18px;
+  border-radius: 24px;
+  text-align: center;
+  transform: translate(-50%, -50%);      /* centra a caixa pelo seu próprio tamanho */
+  animation: aviso-entrar 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.aviso-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.aviso-texto {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cinza-claro);
+  margin-bottom: 18px;
+}
+
+@keyframes aviso-entrar {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* --- Ecrã das transferências: igual ao das assinaturas --- */
+.seccao-historico {
+  margin-top: 30px;
+}
+
+.lista-transferencias {
+  height: calc(var(--altura-linha) * 6 + 2px);   /* 6 linhas + 2px da borda */
+}
+
+.lista-transferencias .movimento {
+  cursor: pointer;
+}
+
+/* --- Ecrã dos objetivos --- */
+
+.seccao-grafico {
+  margin-top: 30px;
+}
+
+/* Título "Últimos 6 meses" à esquerda e legenda à direita, na mesma linha */
+.grafico-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.grafico-legenda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--cinza-medio);
+}
+
+/* Painel do gráfico: vidro igual ao dos movimentos, altura fixa */
+.vidro-painel {
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--vidro-sombra);
+}
+
+/* Painel do resumo do mês: 3 andares com a mesma altura */
+.grafico {
+  height: 140px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* "Entrou ....... 20,00 €" com a barra por baixo */
+.resumo-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resumo-topo,
+.resumo-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--cinza-claro);
+}
+
+.resumo-valor {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-barra {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.resumo-cheio {
+  height: 100%;
+  border-radius: 3px;
+  animation: encher 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: left;
+}
+
+.resumo-cheio.entrada { background: var(--verde); }
+.resumo-cheio.saida   { background: var(--vermelho); }
+
+/* Balanço: separado por uma linha fina, com letra maior */
+.resumo-total {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--branco);
+  font-weight: 500;
+}
+
+.resumo-total .resumo-valor {
+  font-size: 16px;
+}
+
+@keyframes encher {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.seccao-objetivos {
+  margin-top: 21px;                      /* 21px: painel e botão à mesma altura dos outros ecrãs */
+}
+
+/* Objetivos: 3 linhas fixas, o resto com scroll */
+.lista-objetivos {
+  height: calc(var(--altura-linha) * 3 + 2px);
+}
+
+.lista-objetivos .movimento {
+  cursor: pointer;
+}
+
+/* Cada objetivo: anel | nome e valores | quanto falta */
+.lista-objetivos .movimento.objetivo {
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+/* Anel de progresso: 42 × 42, com o texto (percentagem ou visto) ao centro */
+.anel {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+}
+
+.anel-circulos {
+  width: 42px;
+  height: 42px;
+  transform: rotate(-90deg);             /* o anel começa a encher no topo, não à direita */
+}
+
+.anel-fundo,
+.anel-cheio {
+  fill: none;
+  stroke-width: 4;
+}
+
+.anel-fundo {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.anel-cheio {
+  stroke: var(--branco);
+  stroke-linecap: round;                 /* ponta arredondada */
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Concluído: anel verde, com o fundo verde suave */
+.concluido .anel-fundo { stroke: rgba(111, 213, 154, 0.20); }
+.concluido .anel-cheio { stroke: var(--verde); }
+
+.anel-texto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.anel-visto {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lado direito: "Faltam" + valor, em duas linhas, alinhado à direita */
+.obj-direita {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--cinza-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+.obj-atingido {
+  color: var(--verde);
+  font-weight: 500;
+}
+
+/* Linha por baixo do título da folha: "Já juntaste 40,00 € de 100,00 €" */
+.obj-resumo {
+  margin: -10px 0 14px;
+  font-size: 13px;
+  color: var(--cinza-claro);
+}
+
+/* Pequeno título "Adicionar dinheiro" */
+.obj-subtitulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--branco);
+  margin: 4px 0 8px;
+}
+
+@keyframes subir {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+/* =========================================================
+   9. ANIMAÇÕES DE ENTRADA
+   ========================================================= */
+
+/* Começa invisível e 12px mais abaixo, acaba no sítio normal */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cada parte entra um bocadinho depois da anterior (delay).
+   "backwards" aplica o estado inicial durante o atraso e
+   deixa o :active funcionar depois de a animação acabar */
+.topo {
+  animation: entrar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.seccao-carteiras {
+  animation: entrar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s backwards;
+}
+
+.seccao-movimentos {
+  animation: entrar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s backwards;
+}
+
+.barra-nav {
+  animation: entrar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s backwards;
+}
+
+/* ---------- Animações pequenas para dar vida à app ---------- */
+
+/* Fechar folhas: desce e desaparece (o contrário do "subir") */
+.folha.a-fechar {
+  animation: descer 0.2s ease forwards;
+  pointer-events: none;
+}
+
+.folha-fundo.a-fechar,
+.aviso-fundo.a-sair {
+  animation: desaparecer 0.2s ease forwards;
+  pointer-events: none;
+}
+
+.aviso.a-sair {
+  animation: aviso-sair 0.18s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes descer {
+  from { transform: translateY(0);    opacity: 1; }
+  to   { transform: translateY(30px); opacity: 0; }
+}
+
+@keyframes desaparecer {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes aviso-sair {
+  from { transform: translate(-50%, -50%) scale(1);    opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(0.96); opacity: 0; }
+}
+
+/* Trocar de ecrã: as partes do ecrã entram uma a seguir à outra */
+.ecra-entrar > * {
+  animation: entrar-leve 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.ecra-entrar > *:nth-child(2) { animation-delay: 0.04s; }
+.ecra-entrar > *:nth-child(3) { animation-delay: 0.08s; }
+.ecra-entrar > *:nth-child(n+4) { animation-delay: 0.12s; }
+
+@keyframes entrar-leve {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Ícone do menu escolhido: um pequeno "salto" */
+.nav-item.ativo svg {
+  animation: icone-salto 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes icone-salto {
+  0%   { transform: scale(0.82); }
+  100% { transform: scale(1); }
+}
+
+/* Movimento acabado de criar: desliza para dentro com um brilho que se apaga */
+.movimento-novo {
+  animation: movimento-entrar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes movimento-entrar {
+  0%   { opacity: 0; transform: translateY(-6px); background-color: rgba(255, 255, 255, 0.10); }
+  30%  { opacity: 1; transform: translateY(0);    background-color: rgba(255, 255, 255, 0.10); }
+  100% { background-color: rgba(255, 255, 255, 0); }
+}
+
+/* Linhas tocáveis: escurecem ligeiramente ao tocar */
+.movimento:not(.movimento-vazio) {
+  transition: background-color 0.15s ease;
+}
+.movimento:not(.movimento-vazio):active {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Botões da folha (Guardar, Apagar...): encolhem um pouco ao tocar */
+.folha button[type="submit"],
+.folha-botao {
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+.folha button[type="submit"]:active,
+.folha-botao:active {
+  transform: scale(0.97);
+}
+
+/* =========================================================
+   PÁGINA "TODOS OS MOVIMENTOS" (com pesquisa)
+   ========================================================= */
+.pagina {
+  position: fixed;
+  inset: 0;
+  z-index: 12;                           /* por cima da barra, por baixo das folhas (15/20) */
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--zona-superior) + 6px) 20px 0;
+  background: var(--preto-fundo);
+  animation: pagina-entrar 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tudo com a mesma largura máxima que o resto da app */
+.pagina > * {
+  width: 100%;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pagina.a-fechar {
+  animation: pagina-sair 0.25s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes pagina-entrar {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes pagina-sair {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100%); }
+}
+
+/* Topo: seta para voltar | título ao centro | espaço igual à seta (para o título ficar mesmo ao centro) */
+.pagina-topo {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 44px;
+}
+
+.pagina-voltar {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -6px;                     /* o desenho da seta fica alinhado com a margem */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--branco);
+}
+
+.pagina-voltar:active {
+  opacity: 0.5;
+}
+
+.pagina-voltar svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pagina-titulo {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Caixa de pesquisa: igual aos campos das folhas, com a lupa solta à esquerda */
+.pesquisa {
+  position: relative;
+  flex-shrink: 0;
+  display: block;
+  margin-top: 10px;
+}
+
+.pesquisa svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--cinza-medio);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.pesquisa input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px 0 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--branco);
+  font-family: inherit;
+  font-size: 16px;                       /* 16px: o iPhone não faz zoom */
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.pesquisa input:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.pesquisa input::placeholder {
+  color: var(--cinza-medio);
+}
+
+/* Linha do resumo: "12 movimentos" ... "-45,20 €" */
+.pesquisa-resumo {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  font-size: 13px;
+  color: var(--cinza-medio);
+}
+
+#resumo-total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A lista ocupa o resto do ecrã e tem scroll próprio */
+.pagina-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: calc(var(--zona-inferior) + 24px);
+}
+
+.pagina-lista::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada dia: título pequeno e um painel de vidro com as linhas */
+.grupo-titulo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cinza-claro);
+}
+
+.grupo-titulo:first-child {
+  margin-top: 4px;
+}
+
+.grupo-linhas {
+  list-style: none;
+  overflow: hidden;
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--vidro-sombra);
+}
+
+.pagina-vazia {
+  margin-top: 48px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cinza-medio);
+}
+
+/* Se o iPhone tiver "Reduzir movimento" ligado, não há animações */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   10. PRÉ-VISUALIZAÇÃO NO PC (moldura do iPhone 15)
+   Nada desta secção aparece no iPhone.
+   ========================================================= */
+
+/* Por defeito a moldura está escondida */
+#previsualizacao {
+  display: none;
+}
+
+/* A app que corre DENTRO da moldura recebe esta classe (via JavaScript).
+   Como lá dentro o env() vale 0, usamos as medidas do iPhone 15 */
+html.em-previsualizacao {
+  --zona-superior: 59px;     /* hora + Dynamic Island */
+  --zona-inferior: 34px;     /* barra de gestos */
+  scrollbar-width: none;     /* esconde a barra de scroll */
+}
+
+html.em-previsualizacao::-webkit-scrollbar {
+  display: none;
+}
+
+/* A página de FORA (no PC) recebe esta classe: mostra a moldura e esconde a app */
+html.modo-previsualizacao body {
+  display: grid;
+  place-items: center;                   /* telemóvel ao centro da janela */
+  padding: 24px 20px;
+  background-color: #161618;             /* cinzento escuro à volta do telemóvel */
+}
+
+html.modo-previsualizacao #app {
+  display: none;
+}
+
+html.modo-previsualizacao #previsualizacao {
+  display: block;
+}
+
+/* Espaço reservado ao telemóvel já com a escala aplicada */
+#espaco-telemovel {
+  width: calc(417px * var(--escala-telemovel, 1));
+  height: calc(876px * var(--escala-telemovel, 1));
+  margin: 0 auto;
+}
+
+/* Corpo do telemóvel: 393 x 852 de ecrã + 12px de borda de cada lado */
+#telemovel {
+  position: relative;
+  width: 417px;
+  height: 876px;
+  padding: 12px;
+  border-radius: 62px;
+  background-color: #1c1c1e;             /* moldura grafite */
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.6),      /* sombra no fundo */
+    inset 0 0 0 2px #48484a,             /* aro exterior claro */
+    inset 0 0 0 5px #0e0e10;             /* aro interior escuro */
+  transform: scale(var(--escala-telemovel, 1));   /* encolhe se o ecrã do PC for baixo */
+  transform-origin: top left;
+}
+
+/* Botões do lado esquerdo (ação + volume) */
+#telemovel::before {
+  content: "";
+  position: absolute;
+  top: 112px;
+  left: -3px;
+  width: 3px;
+  height: 26px;
+  border-radius: 2px;
+  background-color: #48484a;
+  box-shadow: 0 58px 0 #48484a, 0 100px 0 #48484a;   /* repete o botão mais abaixo */
+}
+
+/* Botão do lado direito (ligar) */
+#telemovel::after {
+  content: "";
+  position: absolute;
+  top: 183px;
+  right: -3px;
+  width: 3px;
+  height: 66px;
+  border-radius: 2px;
+  background-color: #48484a;
+}
+
+/* O ecrã: corta a app pelos cantos arredondados */
+#vidro-telemovel {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  overflow: hidden;
+  border-radius: 50px;
+  background-color: var(--preto-fundo);
+}
+
+/* A janela onde a app abre */
+#ecra-telemovel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Barra de estado: hora à esquerda, rede e bateria à direita */
+#barra-estado {
+  position: absolute;
+  top: 17px;
+  left: 32px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--branco);
+  pointer-events: none;                  /* não bloqueia toques na app */
+}
+
+#icones-estado {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* 4 barras de rede, cada uma mais alta */
+#rede-telemovel {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+#rede-telemovel span {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background-color: var(--branco);
+}
+
+#rede-telemovel span:nth-child(2) { height: 7px; }
+#rede-telemovel span:nth-child(3) { height: 10px; }
+#rede-telemovel span:nth-child(4) { height: 13px; }
+
+/* Bateria */
+#bateria-telemovel {
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 3px;
+  padding: 2px;
+  background-color: var(--branco);
+  background-clip: content-box;          /* a cor só preenche o interior */
+}
+
+#bateria-telemovel::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: -4px;
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+/* Dynamic Island */
+#ilha-telemovel {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 126px;
+  height: 37px;
+  border-radius: 24px;
+  background-color: #000;
+  transform: translateX(-50%);           /* centra a ilha */
+  pointer-events: none;
+}
+
+/* Reflexo da câmara dentro da ilha */
+#ilha-telemovel::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #1a1a1d;
+}
+
+/* Barra de gestos em baixo */
+#barra-inferior-telemovel {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  border-radius: 4px;
+  background-color: var(--branco);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Texto por baixo do telemóvel */
+#legenda-previsualizacao {
+  margin-top: 18px;
+  color: var(--cinza-medio);
+  font-size: 12px;
+  text-align: center;
+}

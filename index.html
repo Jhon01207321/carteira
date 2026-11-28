@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<!-- Diz ao navegador que isto é HTML5 -->
+<html lang="pt-PT">
+<!-- lang="pt-PT" indica a língua da página (ajuda o Safari e os leitores de ecrã) -->
+
+<head>
+  <!-- Codificação dos caracteres: permite usar acentos e o símbolo € sem problemas -->
+  <meta charset="UTF-8">
+
+  <!-- Faz a página ocupar a largura do telemóvel e usar o ecrã todo (incluindo a zona do "notch") -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Quando a app for aberta a partir do ecrã principal, abre sem a barra do Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <!-- A barra de estado do iPhone (hora, bateria) fica transparente por cima do fundo escuro -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Nome que aparece por baixo do ícone no ecrã principal -->
+  <meta name="apple-mobile-web-app-title" content="Carteira">
+
+  <!-- Cor do navegador (fundo escuro) -->
+  <meta name="theme-color" content="#0a0a0b">
+
+  <!-- Manifesto: nome, ícones e "abrir como app" (ecrã completo, sem barra do Safari) -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Ícone da app no ecrã principal do iPhone (quadrado; o iPhone arredonda os cantos sozinho) -->
+  <link rel="apple-touch-icon" href="img/icone-180.png">
+  <!-- Ícone no separador do navegador -->
+  <link rel="icon" type="image/png" href="img/icone-192.png">
+
+  <!-- Título da página -->
+  <title>Carteira</title>
+
+  <!-- Carrega a letra Inter a partir do Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Liga o ficheiro de estilos -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Materiais do chip e do logótipo dos cartões (gradientes e texturas), definidos UMA vez.
+       Fica com tamanho 0 (invisível), mas não usa display:none,
+       porque o Safari deixa de encontrar os gradientes se estiverem escondidos assim -->
+  <svg class="defs-chip" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Metal do chip: prata com faixas de luz, como metal polido -->
+      <linearGradient id="chip-metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4f3f1"/>
+        <stop offset="0.2" stop-color="#d3d2d0"/>
+        <stop offset="0.38" stop-color="#ebeae8"/>
+        <stop offset="0.58" stop-color="#b9b8b6"/>
+        <stop offset="0.78" stop-color="#d9d8d6"/>
+        <stop offset="1" stop-color="#a9a8a6"/>
+      </linearGradient>
+      <!-- Brilho suave a vir do canto de cima à esquerda -->
+      <radialGradient id="chip-brilho" cx="0.22" cy="0.12" r="0.75">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+        <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Sombra junto à borda de baixo (dá volume) -->
+      <linearGradient id="chip-volume" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
+      </linearGradient>
+      <!-- Reflexo em diagonal (faixa de luz, como num metal verdadeiro) -->
+      <linearGradient id="chip-reflexo" x1="0" y1="0" x2="1" y2="0.75">
+        <stop offset="0.28" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.55"/>
+        <stop offset="0.47" stop-color="#ffffff" stop-opacity="0.1"/>
+        <stop offset="0.62" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <!-- Contactos: cada um com um degradé próprio, ligeiramente diferente do fundo -->
+      <linearGradient id="chip-contacto" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+        <stop offset="1" stop-color="#000000" stop-opacity="0.08"/>
+      </linearGradient>
+      <!-- LOGÓTIPO em metal ligeiramente levantado:
+           faixas de luz em diagonal = reflexo de metal polido -->
+      <!-- Prata (para cartões escuros) -->
+      <linearGradient id="logo-prata" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.35" stop-color="#d6d6d9"/>
+        <stop offset="0.5" stop-color="#f3f3f4"/>
+        <stop offset="0.72" stop-color="#a7a7ac"/>
+        <stop offset="1" stop-color="#c9c9cd"/>
+      </linearGradient>
+      <!-- Aço escuro (para cartões claros) -->
+      <linearGradient id="logo-aco" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#6b6b70"/>
+        <stop offset="0.35" stop-color="#2c2c30"/>
+        <stop offset="0.5" stop-color="#55555a"/>
+        <stop offset="0.72" stop-color="#1c1c1f"/>
+        <stop offset="1" stop-color="#3a3a3e"/>
+      </linearGradient>
+      <!-- Ouro (para o cartão Verde e ouro) -->
+      <linearGradient id="logo-ouro" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#fff4cf"/>
+        <stop offset="0.35" stop-color="#e2bd6a"/>
+        <stop offset="0.5" stop-color="#f7dc98"/>
+        <stop offset="0.72" stop-color="#a97a2a"/>
+        <stop offset="1" stop-color="#c99a45"/>
+      </linearGradient>
+      <!-- Forma do chip: as ranhuras ficam cortadas por aqui (não passam da borda) -->
+      <clipPath id="chip-forma"><rect x="0.8" y="0.8" width="50.4" height="36.4" rx="7.2"/></clipPath>
+      <!-- Metal escovado: riscos finíssimos na horizontal -->
+      <filter id="chip-escovado" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.9" numOctaves="2" seed="4" result="ruido"/>
+        <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0" result="cinza"/>
+        <feComposite in="cinza" in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- A APP: no iPhone é isto que aparece em ecrã inteiro -->
+  <div id="app">
+
+  <!-- CONTEÚDO PRINCIPAL DA APP -->
+  <!-- ECRÃ 1: INÍCIO -->
+  <main class="app ecra" id="ecra-inicio">
+
+    <!-- 1. TOPO: saldo total (ou saldo da carteira escolhida) -->
+    <header class="topo">
+      <p class="etiqueta" id="etiqueta-saldo">Saldo total</p>
+      <h1 class="saldo" id="saldo">0,00 €</h1>
+    </header>
+
+    <!-- 2. CARTEIRAS: carrossel horizontal de cartões -->
+    <section class="seccao-carteiras">
+      <div class="carrossel" id="carrossel">
+
+        <!-- Os cartões das carteiras e o "Nova carteira" são todos criados pelo JavaScript (app.js).
+             O carrossel começa vazio de propósito: se já tivesse um cartão, o "encaixe"
+             ficava agarrado a ele e o carrossel saltava para lá sozinho -->
+
+      </div>
+    </section>
+
+    <!-- 3. MOVIMENTOS: lista dos movimentos recentes -->
+    <section class="seccao-movimentos">
+      <!-- Título + botão discreto "Ver todos" (abre a página com todos os movimentos) -->
+      <div class="cabecalho-seccao">
+        <h2 class="titulo-seccao">Movimentos recentes</h2>
+        <button class="ver-todos" id="botao-ver-todos" type="button">
+          Ver todos
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <ul class="lista-movimentos" id="lista-movimentos">
+        <!-- As linhas dos movimentos são criadas pelo JavaScript (app.js) -->
+      </ul>
+
+      <!-- Botão "Novo movimento": por baixo do painel, em vidro -->
+      <button class="botao-novo vidro-forte" id="botao-novo-movimento" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6v12M6 12h12"></path>
+        </svg>
+        <span>Novo movimento</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ECRÃ 2: ASSINATURAS (começa escondido) -->
+  <main class="app ecra escondido" id="ecra-assinaturas">
+
+    <!-- Topo: total de todas as renovações -->
+    <header class="topo">
+      <p class="etiqueta">Total das renovações</p>
+      <h1 class="saldo" id="total-assinaturas">0,00 €</h1>
+    </header>
+
+    <section class="seccao-assinaturas">
+      <h2 class="titulo-seccao">Assinaturas</h2>
+
+      <!-- Usa o mesmo painel dos movimentos, mas mais alto (6 linhas) -->
+      <ul class="lista-movimentos lista-assinaturas" id="lista-assinaturas">
+        <!-- As linhas são criadas pelo JavaScript (app.js) -->
+      </ul>
+
+      <button class="botao-novo vidro-forte" id="botao-nova-assinatura" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6v12M6 12h12"></path>
+        </svg>
+        <span>Nova assinatura</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ECRÃ 3: TRANSFERÊNCIAS (começa escondido) -->
+  <main class="app ecra escondido" id="ecra-transferencias">
+
+    <!-- Topo: quanto foi transferido este mês -->
+    <header class="topo">
+      <p class="etiqueta">Transferido este mês</p>
+      <h1 class="saldo" id="total-transferencias">0,00 €</h1>
+    </header>
+
+    <section class="seccao-historico">
+      <h2 class="titulo-seccao">Histórico</h2>
+
+      <!-- Mesmo painel das assinaturas: 6 linhas fixas, o resto com scroll -->
+      <ul class="lista-movimentos lista-transferencias" id="lista-transferencias">
+        <!-- As linhas são criadas pelo JavaScript (app.js) -->
+      </ul>
+
+      <button class="botao-novo vidro-forte" id="botao-nova-transferencia" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6v12M6 12h12"></path>
+        </svg>
+        <span>Nova transferência</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ECRÃ 4: OBJETIVOS (começa escondido) -->
+  <main class="app ecra escondido" id="ecra-objetivos">
+
+    <!-- Topo: quanto já tens guardado para todos os objetivos -->
+    <header class="topo">
+      <p class="etiqueta">Poupado para objetivos</p>
+      <h1 class="saldo" id="total-objetivos">0,00 €</h1>
+    </header>
+
+    <!-- Resumo do mês: quanto entrou, quanto saiu e o balanço (sem contar transferências) -->
+    <section class="seccao-grafico">
+      <div class="grafico-cabecalho">
+        <h2 class="titulo-seccao">Este mês</h2>
+        <p class="grafico-legenda" id="resumo-mes-nome">Novembro</p>
+      </div>
+      <div class="grafico vidro-painel" id="grafico">
+        <!-- As 3 linhas são criadas pelo JavaScript (app.js) -->
+      </div>
+    </section>
+
+    <section class="seccao-objetivos">
+      <h2 class="titulo-seccao">Objetivos</h2>
+      <ul class="lista-movimentos lista-objetivos" id="lista-objetivos">
+        <!-- As linhas são criadas pelo JavaScript (app.js) -->
+      </ul>
+
+      <button class="botao-novo vidro-forte" id="botao-novo-objetivo" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6v12M6 12h12"></path>
+        </svg>
+        <span>Novo objetivo</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ECRÃ 5: DEFINIÇÕES (começa escondido) -->
+  <main class="app ecra escondido" id="ecra-definicoes">
+
+    <!-- Cartão de identidade da app: logótipo (mini-cartão), nome e 3 números -->
+    <header class="def-identidade vidro-painel">
+      <div class="def-marca">
+        <!-- Logótipo: um cartão pequeno em vidro, com chip -->
+        <div class="def-logo"><span class="def-logo-chip"></span></div>
+        <div>
+          <p class="def-app-nome">Carteira</p>
+          <p class="def-app-frase">Os teus dados ficam só neste iPhone</p>
+        </div>
+      </div>
+      <div class="def-numeros">
+        <div><p class="def-numero" id="def-num-carteiras">0</p><p class="def-numero-nome">Carteiras</p></div>
+        <div><p class="def-numero" id="def-num-movimentos">0</p><p class="def-numero-nome">Movimentos</p></div>
+        <div><p class="def-numero" id="def-num-assinaturas">0</p><p class="def-numero-nome">Assinaturas</p></div>
+      </div>
+    </header>
+
+    <!-- Opções: zona com altura fixa (se uma opção abrir e não couber, faz-se scroll lá dentro) -->
+    <section class="definicoes" id="definicoes">
+
+      <h2 class="titulo-seccao">Geral</h2>
+      <div class="def-painel vidro-painel">
+
+        <!-- ESCONDER VALORES: troca os montantes por "•••••" (também se liga/desliga tocando no saldo do Início) -->
+        <div class="def-opcao">
+          <button class="def-linha" id="botao-esconder" type="button" role="switch" aria-checked="false">
+            <!-- ícone: olho riscado -->
+            <svg class="def-icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.3 9.6 6.2a1.5 1.5 0 0 1 0 1.6 17 17 0 0 1-2.4 3.1M6.4 6.4C4.4 7.7 3 9.6 2.4 11.2a1.5 1.5 0 0 0 0 1.6C3.5 14.7 7 19 12 19a9.6 9.6 0 0 0 5.6-1.8"></path>
+              <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"></path>
+            </svg>
+            <span class="def-nome">Esconder valores</span>
+            <span class="interruptor" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- ATALHOS: títulos rápidos para os movimentos -->
+        <div class="def-grupo" id="def-atalhos">
+          <button class="def-linha" type="button">
+            <!-- ícone: etiqueta -->
+            <svg class="def-icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.2a1.5 1.5 0 0 1 1.06.44l7.3 7.3a1.5 1.5 0 0 1 0 2.12l-7.2 7.2a1.5 1.5 0 0 1-2.12 0l-7.3-7.3a1.5 1.5 0 0 1-.44-1.06z"></path>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            </svg>
+            <span class="def-nome">Atalhos</span>
+            <span class="def-valor" id="def-atalhos-total">0</span>
+            <svg class="def-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+
+          <!-- Abre ao tocar na linha de cima -->
+          <div class="def-conteudo escondido">
+            <ul class="def-lista" id="lista-titulos">
+              <!-- As linhas são criadas pelo JavaScript (app.js) -->
+            </ul>
+            <button class="def-adicionar" id="botao-novo-titulo" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>
+              <span>Novo atalho</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- ENTRADAS FIXAS: dinheiro que entra sempre no mesmo dia do mês (ex.: mesada) -->
+        <div class="def-grupo" id="def-entradas">
+          <button class="def-linha" type="button">
+            <!-- ícone: calendário com seta a entrar -->
+            <svg class="def-icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11V7.5A2.5 2.5 0 0 0 17.5 5h-11A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20H12"></path>
+              <path d="M4 10h16M8.5 3v4M15.5 3v4M18 14v6M15 17l3 3 3-3"></path>
+            </svg>
+            <span class="def-nome">Entradas fixas</span>
+            <span class="def-valor" id="def-entradas-total">0</span>
+            <svg class="def-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+          <div class="def-conteudo escondido">
+            <ul class="def-lista" id="lista-entradas-fixas"></ul>
+            <button class="def-adicionar" id="botao-nova-entrada-fixa" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>
+              <span>Nova entrada fixa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CÓPIA DE SEGURANÇA: exportar e importar um ficheiro com todos os dados -->
+        <div class="def-grupo" id="def-copia">
+          <button class="def-linha" type="button">
+            <!-- ícone: nuvem com seta -->
+            <svg class="def-icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5"></path>
+              <path d="M12 12v8M9 15l3-3 3 3"></path>
+            </svg>
+            <span class="def-nome">Cópia de segurança</span>
+            <span class="def-valor" id="def-copia-quando">Nunca</span>
+            <svg class="def-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+          <div class="def-conteudo escondido">
+            <button class="def-adicionar" id="botao-exportar" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"></path></svg>
+              <span>Exportar cópia</span>
+            </button>
+            <button class="def-adicionar def-separada" id="botao-importar" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 19h14"></path></svg>
+              <span>Importar cópia</span>
+            </button>
+            <!-- Escolher ficheiro (escondido; o botão de cima abre-o) -->
+            <input type="file" id="ficheiro-importar" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zona de perigo, num painel à parte -->
+      <div class="def-painel vidro-painel">
+        <button class="def-linha def-perigo" id="botao-apagar-tudo" type="button">
+          <!-- ícone: caixote do lixo -->
+          <svg class="def-icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"></path>
+          </svg>
+          <span class="def-nome">Apagar todos os dados</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 4. BARRA DE NAVEGAÇÃO: pílula de vidro em baixo, só com ícones (estilo Instagram).
+       Nos ícones, as partes com class="preencher" ficam cheias quando o separador está ativo -->
+  <nav class="barra-nav vidro-forte">
+
+    <!-- Início (ecrã atual, por isso tem a classe "ativo") -->
+    <button class="nav-item ativo" id="nav-inicio" data-ecra="ecra-inicio" type="button" aria-label="Início">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="preencher" d="M4 10.5l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"></path>
+      </svg>
+    </button>
+
+    <!-- Assinaturas: calendário com uma seta de renovar -->
+    <button class="nav-item" id="nav-assinaturas" data-ecra="ecra-assinaturas" type="button" aria-label="Assinaturas">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 11.5V7.5A2.5 2.5 0 0 0 17.5 5h-11A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20H11"></path>
+        <path d="M4 10h16M8.5 3v4M15.5 3v4"></path>
+        <path d="M21 17.5a3.5 3.5 0 1 1-1.2-2.6M21 13.5v2h-2"></path>
+      </svg>
+    </button>
+
+    <!-- Transferências: duas setas em sentidos opostos -->
+    <button class="nav-item" id="nav-transferencias" data-ecra="ecra-transferencias" type="button" aria-label="Transferências">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"></path>
+      </svg>
+    </button>
+
+    <!-- Objetivos: alvo (círculos) -->
+    <button class="nav-item" id="nav-objetivos" data-ecra="ecra-objetivos" type="button" aria-label="Objetivos">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="preencher" cx="12" cy="12" r="8.5"></circle>
+        <circle class="detalhe" cx="12" cy="12" r="4.5"></circle>
+        <circle class="detalhe" cx="12" cy="12" r="0.8"></circle>
+      </svg>
+    </button>
+
+    <!-- Definições: engrenagem -->
+    <button class="nav-item" id="nav-definicoes" data-ecra="ecra-definicoes" type="button" aria-label="Definições">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="preencher" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <circle class="detalhe" cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+
+  </nav>
+
+  <!-- PÁGINA "TODOS OS MOVIMENTOS": entra da direita, por cima de tudo (menos das folhas) -->
+  <section class="pagina escondido" id="pagina-movimentos" aria-label="Todos os movimentos">
+    <div class="pagina-topo">
+      <button class="pagina-voltar" id="pagina-voltar" type="button" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+      <h2 class="pagina-titulo">Movimentos</h2>
+      <span></span>
+    </div>
+
+    <!-- Uma só caixa de pesquisa: procura no título, descrição, carteira, data e valor -->
+    <label class="pesquisa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+      <input type="search" id="pesquisa-movimentos" placeholder="Título, data ou valor" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar movimentos">
+    </label>
+
+    <!-- Quantos movimentos aparecem e quanto somam -->
+    <div class="pesquisa-resumo">
+      <span id="resumo-quantos">0 movimentos</span>
+      <span id="resumo-total">0,00 €</span>
+    </div>
+
+    <div class="pagina-lista" id="lista-todos">
+      <!-- Grupos por dia, criados pelo JavaScript -->
+    </div>
+  </section>
+
+  <!-- FOLHA "NOVO MOVIMENTO" -->
+  <form class="folha vidro-forte escondido" id="folha-movimento" autocomplete="off">
+    <h2 class="folha-titulo" id="mov-folha-titulo">Novo movimento</h2>
+
+    <!-- Entrada ou saída: dois botões do mesmo tamanho, só um fica escolhido -->
+    <div class="segmentos" id="segmentos-tipo">
+      <button class="segmento" type="button" data-tipo="saida">Saída</button>
+      <button class="segmento" type="button" data-tipo="entrada">Entrada</button>
+    </div>
+
+    <!-- Título: escreve-se à mão OU escolhe-se um título rápido na seta da direita -->
+    <div class="campo">
+      <span>Título</span>
+      <div class="campo-com-lista">
+        <input type="text" id="mov-titulo" placeholder="Ex.: Café" maxlength="40">
+        <!-- Seta: abre a lista dos títulos rápidos -->
+        <button class="campo-seta" id="mov-seta" type="button" aria-label="Títulos rápidos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+        </button>
+        <!-- Lista feita pela própria app (não a do sistema): abre por baixo do campo, dentro da folha -->
+        <div class="lista-rapida escondido" id="mov-lista-rapida"></div>
+      </div>
+    </div>
+
+    <label class="campo">
+      <span>Descrição (opcional)</span>
+      <input type="text" id="mov-descricao" placeholder="Ex.: Pastelaria da escola" maxlength="80">
+    </label>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Valor</span>
+        <input type="text" inputmode="decimal" id="mov-valor" placeholder="0,00">
+      </label>
+      <label class="campo">
+        <span>Carteira</span>
+        <select id="mov-carteira"></select>
+      </label>
+    </div>
+
+    <!-- A data só aparece ao criar. Ao editar, o movimento fica sempre com a data original -->
+    <label class="campo" id="mov-campo-data">
+      <span>Data</span>
+      <!-- Campo de data: mostra "Hoje", "Ontem"... Tocar abre a lista de opções.
+             "Outra data" deixa escrever a data à mão. O valor verdadeiro fica no campo escondido -->
+        <div class="campo-data" data-campo="mov-data" data-opcoes="hoje,ontem,outra">
+          <span class="campo-data-texto">Hoje</span>
+          <input class="campo-data-escrever escondido" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M8.5 3v4M15.5 3v4"></path></svg>
+          <input type="hidden" id="mov-data">
+          <div class="lista-rapida lista-datas escondido"></div>
+        </div>
+    </label>
+
+    <p class="folha-erro" id="mov-erro"></p>
+
+    <!-- Sem "Cancelar": para fechar, toca-se fora da folha -->
+    <div class="folha-botoes">
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "DETALHE DO MOVIMENTO": aparece ao tocar num movimento.
+       Em cima: valor e título ao centro. Ao meio: painel com 3 linhas fixas. Em baixo: botões -->
+  <div class="folha vidro-forte escondido" id="folha-detalhe">
+    <div class="detalhe-cabeca">
+      <p class="detalhe-valor" id="det-valor">-0,80 €</p>
+      <h2 class="detalhe-titulo" id="det-titulo">Café</h2>
+    </div>
+
+    <!-- Sempre as mesmas 3 linhas, para a folha ter sempre o mesmo tamanho -->
+    <ul class="detalhe-info">
+      <li><span>Carteira</span><span id="det-carteira">Cartão</span></li>
+      <li><span>Data</span><span id="det-data">28 de novembro de 2026</span></li>
+      <li><span>Descrição</span><span id="det-descricao">—</span></li>
+    </ul>
+
+    <div class="folha-botoes">
+      <!-- Não há botão "Fechar": para fechar, toca-se fora da folha (como no iPhone) -->
+      <button class="folha-botao" id="botao-editar-movimento" type="button">Editar</button>
+      <button class="folha-botao perigo" id="botao-anular" type="button">Anular movimento</button>
+    </div>
+  </div>
+
+  <!-- FOLHA "CARTEIRA": criar (botão "Nova carteira") ou editar (tocar num cartão; arrastar não conta) -->
+  <form class="folha vidro-forte escondido" id="folha-carteira" autocomplete="off">
+    <h2 class="folha-titulo" id="cart-folha-titulo">Editar carteira</h2>
+
+    <!-- Pré-visualização: o JavaScript desenha aqui o cartão com o nome, o saldo e o estilo escolhidos -->
+    <div id="previa-carteira"></div>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Nome</span>
+        <input type="text" id="cart-nome" maxlength="24" placeholder="Ex.: Cartão Revolut">
+      </label>
+      <label class="campo">
+        <span id="cart-saldo-etiqueta">Saldo atual</span>
+        <input type="text" inputmode="decimal" id="cart-saldo" placeholder="0,00">
+      </label>
+    </div>
+
+    <div class="campo">
+      <span>Estilo</span>
+      <div class="grelha-estilos" id="grelha-estilos">
+        <!-- Os 10 mini-cartões são criados pelo JavaScript -->
+      </div>
+      <p class="estilo-nome" id="estilo-nome">Prata</p>
+    </div>
+
+    <!-- Só aparece ao editar uma carteira que não é a primeira -->
+    <button class="folha-botao folha-calendario escondido" id="botao-destaque-carteira" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z"></path></svg>
+      <span>Mostrar primeiro</span>
+    </button>
+
+    <p class="folha-erro" id="cart-erro"></p>
+
+    <!-- "Apagar" só aparece ao editar. Ao criar, o "Guardar" ocupa a linha toda -->
+    <div class="folha-botoes">
+      <button class="folha-botao perigo" id="botao-apagar-carteira" type="button">Apagar</button>
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "TRANSFERÊNCIA": criar ou editar -->
+  <form class="folha vidro-forte escondido" id="folha-transferencia" autocomplete="off">
+    <h2 class="folha-titulo" id="transf-folha-titulo">Nova transferência</h2>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>De</span>
+        <select id="transf-de"></select>
+      </label>
+      <label class="campo">
+        <span>Para</span>
+        <select id="transf-para"></select>
+      </label>
+    </div>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Valor</span>
+        <input type="text" inputmode="decimal" id="transf-valor" placeholder="0,00">
+      </label>
+      <label class="campo">
+        <span>Título</span>
+        <input type="text" id="transf-titulo" placeholder="Ex.: Poupança" maxlength="40">
+      </label>
+    </div>
+
+    <label class="campo">
+      <span>Descrição (opcional)</span>
+      <input type="text" id="transf-descricao" placeholder="Ex.: Para o PS5" maxlength="80">
+    </label>
+
+    <p class="folha-erro" id="transf-erro"></p>
+
+    <div class="folha-botoes">
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "DETALHE DA TRANSFERÊNCIA": aparece ao tocar numa linha do histórico -->
+  <div class="folha vidro-forte escondido" id="folha-transf-detalhe">
+    <div class="detalhe-cabeca">
+      <p class="detalhe-valor" id="tdet-valor">0,00 €</p>
+      <h2 class="detalhe-titulo" id="tdet-titulo">Transferência</h2>
+    </div>
+
+    <ul class="detalhe-info">
+      <li><span>De</span><span id="tdet-de">—</span></li>
+      <li><span>Para</span><span id="tdet-para">—</span></li>
+      <li><span>Data</span><span id="tdet-data">—</span></li>
+      <li><span>Descrição</span><span id="tdet-descricao">—</span></li>
+    </ul>
+
+    <div class="folha-botoes">
+      <button class="folha-botao" id="botao-editar-transferencia" type="button">Editar</button>
+      <button class="folha-botao perigo" id="botao-apagar-transferencia" type="button">Apagar</button>
+    </div>
+  </div>
+
+  <!-- FOLHA "OBJETIVO": criar ou editar -->
+  <form class="folha vidro-forte escondido" id="folha-objetivo" autocomplete="off">
+    <h2 class="folha-titulo" id="obj-folha-titulo">Novo objetivo</h2>
+    <!-- Ao editar, mostra quanto já foi juntado -->
+    <p class="obj-resumo" id="obj-resumo">Ainda não juntaste nada</p>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Nome</span>
+        <input type="text" id="obj-nome" placeholder="Ex.: GTA 6" maxlength="30">
+      </label>
+      <label class="campo">
+        <span>Quanto queres juntar</span>
+        <input type="text" inputmode="decimal" id="obj-alvo" placeholder="0,00">
+      </label>
+    </div>
+
+    <!-- Adicionar dinheiro ao objetivo (opcional): de um cartão ou de fora das carteiras -->
+    <p class="obj-subtitulo">Adicionar dinheiro (opcional)</p>
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Valor</span>
+        <input type="text" inputmode="decimal" id="obj-adicionar" placeholder="0,00">
+      </label>
+      <label class="campo">
+        <span>De onde vem</span>
+        <select id="obj-origem"></select>
+      </label>
+    </div>
+
+    <p class="folha-erro" id="obj-erro"></p>
+
+    <div class="folha-botoes">
+      <button class="folha-botao perigo escondido" id="botao-apagar-objetivo" type="button">Apagar</button>
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "NOVO ATALHO": criar um título que depois aparece no "Novo movimento" -->
+  <form class="folha vidro-forte escondido" id="folha-titulo" autocomplete="off">
+    <h2 class="folha-titulo">Novo atalho</h2>
+
+    <label class="campo">
+      <span>Título</span>
+      <input type="text" id="tit-texto" placeholder="Ex.: Passe do autocarro" maxlength="40">
+    </label>
+
+    <p class="folha-erro" id="tit-erro"></p>
+
+    <div class="folha-botoes">
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "ENTRADA FIXA": criar ou editar -->
+  <form class="folha vidro-forte escondido" id="folha-entrada-fixa" autocomplete="off">
+    <h2 class="folha-titulo" id="ef-folha-titulo">Nova entrada fixa</h2>
+
+    <label class="campo">
+      <span>Título</span>
+      <input type="text" id="ef-titulo" placeholder="Ex.: Mesada" maxlength="40">
+    </label>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Valor</span>
+        <input type="text" inputmode="decimal" id="ef-valor" placeholder="0,00">
+      </label>
+      <!-- Dia do mês: escreve-se à mão (1 a 30) OU escolhe-se "Primeiro dia" / "Último dia" na seta da direita -->
+      <div class="campo">
+        <span>Dia do mês</span>
+        <div class="campo-com-lista">
+          <input type="text" inputmode="numeric" id="ef-dia-escrever" placeholder="1 a 30" autocomplete="off">
+          <button class="campo-seta" id="ef-dia-seta" type="button" aria-label="Primeiro ou último dia">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+          </button>
+          <div class="lista-rapida escondido" id="ef-dia-lista">
+            <button type="button" id="ef-primeiro-dia">Primeiro dia</button>
+            <button type="button" id="ef-ultimo-dia">Último dia</button>
+          </div>
+        </div>
+        <input type="hidden" id="ef-dia">
+      </div>
+    </div>
+
+    <label class="campo">
+      <span>Entra em</span>
+      <select id="ef-carteira"></select>
+    </label>
+
+    <p class="folha-erro" id="ef-erro"></p>
+
+    <div class="folha-botoes">
+      <button class="folha-botao perigo escondido" id="botao-apagar-entrada-fixa" type="button">Apagar</button>
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- FOLHA "ASSINATURA": formulário que sobe de baixo, para criar ou editar -->
+  <div class="folha-fundo escondido" id="folha-fundo"></div>
+
+  <form class="folha vidro-forte escondido" id="folha-assinatura" autocomplete="off">
+    <h2 class="folha-titulo" id="ass-folha-titulo">Nova assinatura</h2>
+
+    <label class="campo">
+      <span>Título</span>
+      <input type="text" id="campo-titulo" placeholder="Ex.: Spotify" maxlength="40">
+    </label>
+
+    <!-- Os dois preços lado a lado, com o mesmo tamanho -->
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Preço agora</span>
+        <input type="text" inputmode="decimal" id="campo-preco-agora" placeholder="0,00">
+      </label>
+      <label class="campo">
+        <span>Preço na renovação</span>
+        <input type="text" inputmode="decimal" id="campo-preco-renovacao" placeholder="0,00">
+      </label>
+    </div>
+
+    <div class="campos-lado-a-lado">
+      <label class="campo">
+        <span>Expira / renova a</span>
+        <!-- Campo de data: mostra "Hoje", "Ontem"... Tocar abre a lista de opções.
+             "Outra data" deixa escrever a data à mão. O valor verdadeiro fica no campo escondido -->
+        <div class="campo-data" data-campo="campo-data" data-opcoes="hoje,amanha,outra">
+          <span class="campo-data-texto">Hoje</span>
+          <input class="campo-data-escrever escondido" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M8.5 3v4M15.5 3v4"></path></svg>
+          <input type="hidden" id="campo-data">
+          <div class="lista-rapida lista-datas escondido"></div>
+        </div>
+      </label>
+      <label class="campo">
+        <span>Pagar com</span>
+        <select id="campo-carteira"></select>
+      </label>
+    </div>
+
+    <!-- Só aparece ao editar: cria um lembrete no Calendário do iPhone -->
+    <button class="folha-botao folha-calendario escondido" id="botao-calendario" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="15" rx="3"></rect>
+        <path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v4M10 15h4"></path>
+      </svg>
+      <span>Adicionar ao calendário</span>
+    </button>
+
+    <p class="folha-erro" id="folha-erro"></p>
+
+    <!-- "Apagar" só aparece ao editar. Ao criar, o "Guardar" ocupa a linha toda -->
+    <div class="folha-botoes">
+      <button class="folha-botao perigo escondido" id="botao-apagar-assinatura" type="button">Apagar</button>
+      <button class="folha-botao principal" type="submit">Guardar</button>
+    </div>
+  </form>
+
+  <!-- AVISO DE CONFIRMAÇÃO (ex.: "Apagar carteira?"). Fica por cima de tudo, até das folhas -->
+  <div class="aviso-fundo escondido" id="aviso-fundo"></div>
+  <div class="aviso vidro-forte escondido" id="aviso" role="alertdialog">
+    <h3 class="aviso-titulo" id="aviso-titulo">Apagar?</h3>
+    <p class="aviso-texto" id="aviso-texto"></p>
+    <div class="folha-botoes">
+      <button class="folha-botao" id="aviso-cancelar" type="button">Cancelar</button>
+      <button class="folha-botao perigo" id="aviso-confirmar" type="button">Apagar</button>
+    </div>
+  </div>
+
+  </div>
+  <!-- Fim da app -->
+
+  <!-- PRÉ-VISUALIZAÇÃO NO PC: moldura de um iPhone 15.
+       Só aparece no computador. No iPhone fica escondida. -->
+  <div id="previsualizacao">
+    <div id="espaco-telemovel">
+      <div id="telemovel">
+        <div id="vidro-telemovel">
+          <!-- O JavaScript abre a própria app aqui dentro, com o tamanho do ecrã do iPhone 15 (393 x 852) -->
+          <iframe id="ecra-telemovel" title="Pré-visualização num iPhone 15" width="393" height="852"></iframe>
+
+          <!-- Hora, rede e bateria: só decoração -->
+          <div id="barra-estado" aria-hidden="true">
+            <span>9:41</span>
+            <div id="icones-estado">
+              <span id="rede-telemovel"><span></span><span></span><span></span><span></span></span>
+              <span id="bateria-telemovel"></span>
+            </div>
+          </div>
+
+          <!-- Dynamic Island e barra de gestos: só decoração -->
+          <div id="ilha-telemovel" aria-hidden="true"></div>
+          <div id="barra-inferior-telemovel" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <p id="legenda-previsualizacao">iPhone 15 · Pré-visualização</p>
+  </div>
+
+  <!-- Liga o JavaScript. "defer" faz com que só corra depois do HTML estar todo carregado -->
+  <script src="app.js" defer></script>
+
+</body>
+</html>
