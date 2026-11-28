@@ -3119,6 +3119,30 @@ guardarDados();
 desenharTudo();
 
 // =========================================================
+// iPhone (app instalada): corrige a altura do ecrã.
+// Ao abrir, o iPhone dá uma altura mais pequena (sem a zona da hora) e
+// tudo o que está preso em baixo (barra, folhas) aparecia mais acima.
+// A altura real é a do ecrã do telemóvel (screen.height).
+// =========================================================
+function corrigirAlturaEcra() {
+  const appInstalada = window.navigator.standalone === true;
+  if (!appInstalada || dentroDaPrevisualizacao) {
+    return;
+  }
+  document.documentElement.classList.add("app-ios");
+  const alturaReal = window.innerWidth < window.innerHeight
+    ? Math.max(screen.width, screen.height)    // ao alto
+    : Math.min(screen.width, screen.height);   // deitado
+  const falta = Math.max(0, alturaReal - window.innerHeight);
+  document.documentElement.style.setProperty("--falta-ecra", falta + "px");
+}
+
+corrigirAlturaEcra();
+window.addEventListener("resize", corrigirAlturaEcra);
+window.addEventListener("orientationchange", corrigirAlturaEcra);
+document.addEventListener("visibilitychange", corrigirAlturaEcra);
+
+// =========================================================
 // SEM ZOOM: o iPhone ignora às vezes o "user-scalable=no", por isso
 // também se cancela aqui o gesto de pinça (dois dedos)
 // =========================================================
