@@ -3136,6 +3136,36 @@ function corrigirAlturaEcra() {
 }
 
 corrigirAlturaEcra();
+
+// A página em si NUNCA faz scroll (o iPhone ignora o "overflow: hidden").
+// Um toque a arrastar só deixa mexer se estiver dentro de uma zona que faz scroll
+// (lista de movimentos, carrossel, Definições, listas de opções...)
+function podeDeslizar(elemento) {
+  while (elemento && elemento !== document.body) {
+    const estilo = getComputedStyle(elemento);
+    const deslizaY = /(auto|scroll)/.test(estilo.overflowY) && elemento.scrollHeight > elemento.clientHeight + 1;
+    const deslizaX = /(auto|scroll)/.test(estilo.overflowX) && elemento.scrollWidth > elemento.clientWidth + 1;
+    if (deslizaY || deslizaX) {
+      return true;
+    }
+    elemento = elemento.parentElement;
+  }
+  return false;
+}
+
+document.addEventListener("touchmove", function (evento) {
+  if (evento.touches.length > 1 || !podeDeslizar(evento.target)) {
+    evento.preventDefault();
+  }
+}, { passive: false });
+
+// Se mesmo assim a página se mexer, volta logo ao topo
+window.addEventListener("scroll", function () {
+  if (window.scrollY !== 0) {
+    window.scrollTo(0, 0);
+  }
+});
+
 window.addEventListener("resize", corrigirAlturaEcra);
 window.addEventListener("orientationchange", corrigirAlturaEcra);
 document.addEventListener("visibilitychange", corrigirAlturaEcra);

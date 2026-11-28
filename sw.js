@@ -7,13 +7,13 @@
 // Em cada atualização da app, sobe o número da VERSAO (ex.: "carteira-v2").
 // =========================================================
 
-const VERSAO = "carteira-v5";
+const VERSAO = "carteira-v8";
 
 const FICHEIROS = [
   "./",
   "index.html",
-  "style.css",
-  "app.js",
+  "style.css?v=8",
+  "app.js?v=8",
   "manifest.json",
   "img/icone-180.png",
   "img/icone-192.png",
@@ -75,9 +75,10 @@ self.addEventListener("fetch", function (evento) {
     return;
   }
 
-  // Código: primeiro a internet (versão mais recente); sem rede, a cópia
+  // Código: primeiro a internet (versão mais recente, sem usar cópias antigas
+  // do navegador: "no-cache"); sem rede, a cópia guardada
   evento.respondWith(
-    fetch(pedido).then(function (resposta) {
+    fetch(pedido, { cache: "no-cache" }).then(function (resposta) {
       const copia = resposta.clone();
       caches.open(VERSAO).then(function (cache) { cache.put(pedido, copia); });
       return resposta;

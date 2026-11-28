@@ -94,27 +94,32 @@ html.app-ios #app {
   height: var(--altura-ecra);
 }
 
-html.app-ios .barra-nav {
-  bottom: auto;
-  top: calc(var(--altura-ecra) - var(--zona-inferior) - 8px - 60px);
+/* O body passa a ser a "moldura" do ecrã: começa no topo e tem a altura real.
+   Como a página já não faz scroll, prender as coisas ao body (absolute)
+   é igual a prendê-las ao ecrã, mas sem as medidas erradas do iPhone */
+html.app-ios body {
+  position: relative;
 }
 
-/* As folhas têm altura variável: prende-se a BASE da folha com "top" e depois
-   sobe-se a folha a altura dela própria (translate: 0 -100%) */
+html.app-ios .barra-nav {
+  position: absolute;
+}
+
 html.app-ios .folha {
-  bottom: auto;
-  top: calc(var(--altura-ecra) - var(--zona-inferior) - 12px);
-  translate: 0 -100%;
+  position: absolute;
 }
 
 html.app-ios .pagina,
 html.app-ios .folha-fundo,
 html.app-ios .aviso-fundo {
+  position: absolute;
+  top: 0;
   bottom: auto;
   height: var(--altura-ecra);
 }
 
 html.app-ios .aviso {
+  position: absolute;
   top: calc(var(--altura-ecra) / 2);
 }
 
