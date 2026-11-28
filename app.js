@@ -3129,12 +3129,10 @@ function corrigirAlturaEcra() {
   if (!appInstalada || dentroDaPrevisualizacao) {
     return;
   }
+  // Altura real do ecrã do iPhone (ao alto = o lado maior)
+  const alturaReal = Math.max(screen.width, screen.height);
+  document.documentElement.style.setProperty("--altura-ecra", alturaReal + "px");
   document.documentElement.classList.add("app-ios");
-  const alturaReal = window.innerWidth < window.innerHeight
-    ? Math.max(screen.width, screen.height)    // ao alto
-    : Math.min(screen.width, screen.height);   // deitado
-  const falta = Math.max(0, alturaReal - window.innerHeight);
-  document.documentElement.style.setProperty("--falta-ecra", falta + "px");
 }
 
 corrigirAlturaEcra();

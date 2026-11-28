@@ -84,17 +84,38 @@ body {
   height: 100%;
 }
 
-/* App instalada no iPhone: ao abrir, o iPhone diz que o ecrã é mais baixo do que é
-   (falta a zona da hora). O JavaScript mede quanto falta e guarda em --falta-ecra.
-   Tudo o que está preso EM BAIXO desce essa diferença. No PC e no Safari fica 0 */
-:root {
-  --falta-ecra: 0px;
-}
-
+/* App instalada no iPhone: ao abrir, o iPhone calcula mal o FUNDO do ecrã
+   (por isso tudo o que estava preso "em baixo" aparecia mais acima).
+   O TOPO está sempre certo. Por isso, na app instalada, tudo passa a ser medido
+   A PARTIR DE CIMA, com a altura real do ecrã (--altura-ecra, vem do JavaScript) */
 html.app-ios,
 html.app-ios body,
 html.app-ios #app {
-  height: calc(100% + var(--falta-ecra));
+  height: var(--altura-ecra);
+}
+
+html.app-ios .barra-nav {
+  bottom: auto;
+  top: calc(var(--altura-ecra) - var(--zona-inferior) - 8px - 60px);
+}
+
+/* As folhas têm altura variável: prende-se a BASE da folha com "top" e depois
+   sobe-se a folha a altura dela própria (translate: 0 -100%) */
+html.app-ios .folha {
+  bottom: auto;
+  top: calc(var(--altura-ecra) - var(--zona-inferior) - 12px);
+  translate: 0 -100%;
+}
+
+html.app-ios .pagina,
+html.app-ios .folha-fundo,
+html.app-ios .aviso-fundo {
+  bottom: auto;
+  height: var(--altura-ecra);
+}
+
+html.app-ios .aviso {
+  top: calc(var(--altura-ecra) / 2);
 }
 
 /* Botões usam a mesma letra que o resto da página */
@@ -835,7 +856,7 @@ button {
   position: fixed;                       /* fica sempre no mesmo sítio do ecrã */
   left: 20px;                            /* mesmas margens do cartão e do painel */
   right: 20px;
-  bottom: calc(var(--zona-inferior) + 8px - var(--falta-ecra));    /* acima da barra de gestos */
+  bottom: calc(var(--zona-inferior) + 8px);    /* acima da barra de gestos */
   max-width: 440px;
   margin: 0 auto;
   height: 60px;                          /* barra fina */
@@ -971,7 +992,7 @@ button {
   z-index: 20;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--zona-inferior) + 12px - var(--falta-ecra));
+  bottom: calc(var(--zona-inferior) + 12px);
   max-width: 460px;
   margin: 0 auto;
   padding: 22px 18px 16px;
@@ -2175,7 +2196,6 @@ html.valores-escondidos #resumo-total {
 .pagina {
   position: fixed;
   inset: 0;
-  bottom: calc(0px - var(--falta-ecra));
   z-index: 12;                           /* por cima da barra, por baixo das folhas (15/20) */
   display: flex;
   flex-direction: column;
