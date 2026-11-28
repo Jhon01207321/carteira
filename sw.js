@@ -7,7 +7,7 @@
 // Em cada atualização da app, sobe o número da VERSAO (ex.: "carteira-v2").
 // =========================================================
 
-const VERSAO = "carteira-v2";
+const VERSAO = "carteira-v3";
 
 const FICHEIROS = [
   "./",

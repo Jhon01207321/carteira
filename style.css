@@ -84,6 +84,21 @@ body {
   height: 100%;
 }
 
+/* App instalada no iPhone (ecrã principal): o iPhone calcula mal a altura do ecrã
+   ao abrir (fica a faltar a zona da hora, ~59px) e a barra de baixo aparecia mais acima.
+   Na app instalada, "100vh" é a altura certa do ecrã inteiro, por isso usa-se essa */
+@media all and (display-mode: standalone) {
+  html {
+    height: 100vh;
+    min-height: calc(100% + env(safe-area-inset-top));
+  }
+
+  body,
+  #app {
+    height: 100vh;
+  }
+}
+
 /* Botões usam a mesma letra que o resto da página */
 button {
   font-family: inherit;
